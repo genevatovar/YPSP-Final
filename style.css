@@ -1,0 +1,225 @@
+/* Layout: ink-dark stage, one centered open book (two pages on a spine), leaves rotate around the spine. Single deliberate look. */
+:root {
+  --stage: #1f2a3a;      /* blue-black ink: main background */
+  --stage-deep: #131a25; /* darker ink for the vignette */
+  --rose: #c98b8b;       /* faded pencil rose: accent */
+  --cover: #2e4a7d;      /* ink blue */
+  --page: #fbf8f1;       /* notebook paper */
+  --page-edge: #e8e1d2;
+  --ink: #262a31;
+  --muted: #7d7a74;
+  --accent: #2e4a7d;     /* ink blue: titles and labels on the pages */
+  --on-stage: #f4f1ea;
+  --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --label: "Josefin Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body {
+  background: radial-gradient(120% 90% at 50% 0%, var(--stage) 0%, var(--stage-deep) 100%) fixed, var(--stage);
+  color: var(--on-stage);
+  font-family: var(--label);
+  overflow-x: hidden;
+}
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+
+/* ---------- Landing ---------- */
+.landing {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding-block: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  text-align: center;
+}
+.landing-inner { display: grid; gap: 22px; justify-items: center; max-width: 40rem; }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.8; }
+.landing h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  line-height: 1.02;
+  margin: 0;
+  text-wrap: balance;
+}
+.landing h1 em { color: var(--rose); }
+.landing p { margin: 0; font-weight: 300; font-size: 1.05rem; line-height: 1.6; opacity: 0.9; max-width: 32rem; }
+.btn-enter {
+  margin-top: 8px;
+  border: 0;
+  background: var(--rose);
+  color: var(--stage);
+  padding: 15px 34px;
+  border-radius: 999px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.45);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.btn-enter:hover { background: var(--page); transform: translateY(-2px); box-shadow: 0 14px 34px -10px rgba(0,0,0,.55); }
+.closed-book {
+  width: 120px; aspect-ratio: 3/4; border-radius: 4px 10px 10px 4px;
+  background: linear-gradient(90deg, var(--rose) 0 9%, var(--cover) 9%);
+  box-shadow: 0 18px 40px -14px rgba(0,0,0,.6), inset -6px 0 0 var(--page-edge);
+  display: grid; place-items: center;
+  font-family: var(--display); font-style: italic; font-size: 1.15rem; color: #fff;
+  animation: bob 4s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
+
+/* ---------- Reader ---------- */
+.reader {
+  min-height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 22px;
+  padding-block: 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.topbar { width: var(--book-w); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ghost {
+  background: transparent; color: var(--on-stage); border: 1px solid rgba(255,255,255,.35);
+  padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; letter-spacing: .12em; text-transform: uppercase;
+}
+.ghost:hover { background: rgba(255,255,255,.1); border-color: var(--rose); }
+
+/* The book is sized to fit both the window's width and its height, so the top buttons and arrows always stay on screen */
+.reader { --book-w: min(1060px, 100%, calc((100vh - 250px) * 1.54)); }
+@supports (height: 100dvh) { .reader { --book-w: min(1060px, 100%, calc((100dvh - 250px) * 1.54)); } }
+.book-wrap { width: var(--book-w); container-type: inline-size; }
+.book {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1.3;
+  perspective: 2600px;
+}
+.page-base, .leaf {
+  position: absolute; top: 0; width: 50%; height: 100%;
+}
+.page-base.left { left: 0; }
+.page-base.right { left: 50%; }
+.book::after { /* spine shadow */
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 6%; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,.14) 45%, rgba(0,0,0,.22) 50%, rgba(0,0,0,.14) 55%, transparent);
+  pointer-events: none; z-index: 900;
+}
+.book::before { /* drop shadow under the whole spread */
+  content: ""; position: absolute; inset: 2% 1% -3%; border-radius: 8px;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); z-index: -1;
+}
+.leaf {
+  left: 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(.45,.05,.3,1);
+}
+.leaf.flipped { transform: rotateY(-180deg); }
+.face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--page); color: var(--ink); overflow: hidden;
+}
+.face.back { transform: rotateY(180deg); }
+.face.right-side, .page-base.right .face { border-radius: 0 8px 8px 0; box-shadow: inset 8px 0 18px -10px rgba(0,0,0,.25); }
+.face.left-side, .page-base.left .face { border-radius: 8px 0 0 8px; box-shadow: inset -8px 0 18px -10px rgba(0,0,0,.25); }
+.face .shade { /* lighting while turning */
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s ease;
+  background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,0) 60%);
+}
+.leaf.turning .face .shade { opacity: 1; }
+
+/* Image page */
+.img-page { padding: 0; }
+.img-page .art { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.img-page img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.img-page .tag { /* caption: centered near the bottom of the photo */
+  position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%);
+  width: max-content; max-width: 84%;
+  background: rgba(251,248,241,.92); color: var(--ink);
+  font-size: max(11px, 1.15cqw); letter-spacing: .03em; line-height: 1.45;
+  text-align: center; text-wrap: balance;
+  padding: .7em 1.2em; border-radius: 14px;
+}
+
+/* Poem page */
+.poem-page { overflow: hidden; }
+.poem-scroll {
+  position: absolute; inset: 0; padding: 7% 8% 10%;
+  display: flex; flex-direction: column; gap: 1.2cqw; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--page-edge) transparent;
+}
+.poem-page::after { /* fade that hints there is more to scroll */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9%;
+  background: linear-gradient(transparent, var(--page)); pointer-events: none;
+}
+.poem-page .subtitle { margin: 0; font-family: var(--display); font-style: italic; color: var(--muted); font-size: max(13px, 1.5cqw); }
+.poem-page .rule { width: 100%; border: 0; border-top: 1px solid var(--page-edge); margin: .4cqw 0 0; }
+.poem strong { font-weight: 600; color: var(--accent); }
+.poem-page .num { font-size: max(10px, 1cqw); letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.poem-page h2 {
+  margin: 0; font-family: var(--display); font-weight: 600; color: var(--accent);
+  font-size: max(20px, 3.2cqw); line-height: 1.05; text-wrap: balance; text-transform: uppercase; letter-spacing: .02em;
+}
+.poem-page .prompt {
+  margin: 0; font-family: var(--display); font-style: italic; color: var(--muted);
+  font-size: max(12px, 1.35cqw); line-height: 1.4; padding-bottom: 1cqw; border-bottom: 1px solid var(--page-edge);
+}
+.poem {
+  font-family: var(--display); font-size: max(14px, 1.5cqw); line-height: 1.55; text-wrap: pretty; white-space: pre-line; margin: 0;
+}
+.folio {
+  position: absolute; bottom: 3.5%; font-size: max(9px, .9cqw); letter-spacing: .2em; color: var(--muted);
+}
+.right-side .folio, .page-base.right .folio { right: 7%; }
+.left-side .folio, .page-base.left .folio { left: 7%; }
+
+.poem-page .cont-title {
+  margin: 0; font-family: var(--display); font-style: italic; font-weight: 400; color: var(--accent);
+  font-size: max(15px, 1.9cqw); line-height: 1.1; padding-bottom: 1cqw; border-bottom: 1px solid var(--page-edge);
+}
+.img-page .folio { color: rgba(255,255,255,.9); text-shadow: 0 1px 3px rgba(0,0,0,.4); bottom: auto; top: 4%; }
+
+/* Folded-corner hint on the right page, like the reference */
+.corner {
+  position: absolute; right: 0; bottom: 0; width: 7%; aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--page) 0 50%, var(--page-edge) 50% 100%);
+  box-shadow: -3px -3px 6px -2px rgba(0,0,0,.18);
+  border-top-left-radius: 4px;
+  transition: width .25s ease;
+  pointer-events: none;
+}
+.leaf:not(.flipped):hover .corner { width: 11%; }
+
+/* Title and end pages */
+.plain-page { display: grid; place-items: center; text-align: center; padding: 10%; }
+.plain-page .big { font-family: var(--display); font-size: max(22px, 3.6cqw); line-height: 1.1; color: var(--ink); margin: 0 0 1cqw; }
+.plain-page .big em { color: var(--accent); }
+.plain-page .small { font-size: max(11px, 1.1cqw); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+
+.leaf { cursor: pointer; }
+
+/* Controls */
+.controls { display: flex; align-items: center; gap: 16px; }
+.nav {
+  width: 46px; height: 46px; border-radius: 50%; border: 0;
+  background: var(--page); color: var(--stage-deep); font-size: 1.2rem;
+  box-shadow: 0 6px 16px -6px rgba(0,0,0,.5);
+  display: grid; place-items: center;
+}
+.nav:not(:disabled):hover { background: var(--rose); }
+.nav:disabled { opacity: .35; cursor: default; }
+.counter { min-width: 14em; text-align: center; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.hint { font-size: .75rem; opacity: .7; letter-spacing: .06em; }
+
+/* Narrow screens: keep the spread, scale the type, let poems scroll inside the page */
+@media (max-width: 560px) {
+  .book { aspect-ratio: 2 / 1.9; }
+  .reader { --book-w: min(100%, calc((100dvh - 250px) * 1.05)); }
+  .poem-scroll { padding: 8% 7% 14%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf { transition-duration: .01s; }
+  .closed-book { animation: none; }
+}

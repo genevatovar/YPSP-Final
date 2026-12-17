@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enter My World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Josefin+Sans:wght@300;400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="landing" id="landing">
+  <div class="landing-inner">
+    <div class="closed-book" aria-hidden="true">my world</div>
+    <span class="eyebrow">YPSP 307 · Global Filipino Literature</span>
+    <h1>Are you ready to <em>enter my world?</em></h1>
+    <p>Ten pieces of writing, one for each prompt from class. Turn the pages to see where I come from, who carried me here, and what I hold on to.</p>
+    <button class="btn-enter" id="enterBtn">Open the book</button>
+  </div>
+</section>
+
+<section class="reader" id="reader" hidden>
+  <div class="topbar">
+    <button class="ghost" id="backBtn">← Cover</button>
+    <button class="ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+  </div>
+  <div class="book-wrap">
+    <div class="book" id="book" aria-live="polite"></div>
+  </div>
+  <div class="controls">
+    <button class="nav" id="prevBtn" aria-label="Previous page">←</button>
+    <span class="counter" id="counter">Prompt 1 / 10</span>
+    <button class="nav" id="nextBtn" aria-label="Next page">→</button>
+  </div>
+  <span class="hint">Click a page or use the arrow keys</span>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
