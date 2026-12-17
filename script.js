@@ -107,7 +107,7 @@ This recipe does not replace the old one. It sits beside it on the table, and it
     ] },
 
   /* ---------------- Prompt 5 ---------------- */
-  { prompt: "", title: "Maravilloso", subtitle: "",≠
+  { prompt: "", title: "Maravilloso", subtitle: "",
     pages: [
       { image: "images/prompt5-a.jpg", caption: "Another photo of my extended family and I. Despite our busy schedules and some of us living far, we still manage to come together and celebrate holidays, birthdays, milestones etc.", text: `If you walked into my grandma's house during a family gathering, you might not see anything special. You would see my little brother off to the side playing his virtual reality games. You would hear a football game on the TV and several conversations happening at once. You would see foil-covered trays lined up across the counter, with the delicious food my family prepared. You might think it was just another family get-together.
 
